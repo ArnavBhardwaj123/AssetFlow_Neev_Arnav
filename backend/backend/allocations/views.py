@@ -9,7 +9,7 @@ from .serializers import AllocationReadSerializer, AllocationCreateSerializer, T
 
 
 class AllocationViewSet(viewsets.ModelViewSet):
-    queryset = Allocation.objects.all()
+    queryset = Allocation.objects.order_by('-created_at')
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -51,7 +51,7 @@ class AllocationViewSet(viewsets.ModelViewSet):
 
 
 class TransferRequestViewSet(viewsets.ModelViewSet):
-    queryset = TransferRequest.objects.all()
+    queryset = TransferRequest.objects.order_by('-created_at')
     serializer_class = TransferRequestSerializer
 
     def create(self, request, *args, **kwargs):
@@ -69,12 +69,12 @@ class TransferRequestViewSet(viewsets.ModelViewSet):
             Allocation.objects.filter(asset=tr.asset, status='active').update(
                 status='returned', returned_at=timezone.now()
             )
-            kwargs = {'asset': tr.asset}
+            kw = {'asset': tr.asset}
             if tr.to_holder_type == 'employee':
-                kwargs['employee_id'] = tr.to_holder_id
+                kw['employee_id'] = tr.to_holder_id
             else:
-                kwargs['department_id'] = tr.to_holder_id
-            Allocation.objects.create(**kwargs)
+                kw['department_id'] = tr.to_holder_id
+            Allocation.objects.create(**kw)
             tr.status = 'approved'
             tr.save(update_fields=['status'])
         return Response(TransferRequestSerializer(tr).data)

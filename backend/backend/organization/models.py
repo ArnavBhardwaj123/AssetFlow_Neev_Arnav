@@ -20,6 +20,7 @@ class Department(models.Model):
 
 class AssetCategory(models.Model):
     name = models.CharField(max_length=255, unique=True)
+    description = models.TextField(blank=True)
     extra_fields = models.JSONField(default=dict, blank=True)
 
     def __str__(self):

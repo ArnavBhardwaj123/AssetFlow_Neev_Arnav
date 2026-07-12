@@ -7,7 +7,7 @@ from .filters import AssetFilter
 
 
 class AssetViewSet(viewsets.ModelViewSet):
-    queryset = Asset.objects.select_related('category', 'department').all()
+    queryset = Asset.objects.select_related('category', 'department').order_by('-created_at')
     filter_backends = [DjangoFilterBackend, SearchFilter]
     filterset_class = AssetFilter
     search_fields = ['name', 'tag', 'serial_number']

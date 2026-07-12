@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AssetFlow">
+  <rect width="64" height="64" rx="16" fill="#0b1220"/>
+  <polygon points="32,10 32,27 17,35.5 17,18.5" fill="#146c8e"/>
+  <polygon points="32,10 47,18.5 47,35.5 32,27" fill="#34d399"/>
+  <polygon points="32,27 47,35.5 32,44 17,35.5" fill="#4fb8c9"/>
+</svg>

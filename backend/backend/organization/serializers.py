@@ -10,11 +10,16 @@ class DepartmentSerializer(serializers.ModelSerializer):
         model = Department
         fields = ['id', 'name', 'head_id', 'parent_department_id', 'status']
 
+    def to_internal_value(self, data):
+        data = data.copy()
+        data.pop('manager', None)
+        return super().to_internal_value(data)
+
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = AssetCategory
-        fields = ['id', 'name', 'extra_fields']
+        fields = ['id', 'name', 'description', 'extra_fields']
 
 
 class EmployeeSerializer(serializers.ModelSerializer):

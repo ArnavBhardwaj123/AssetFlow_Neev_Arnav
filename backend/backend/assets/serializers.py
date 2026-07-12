@@ -1,24 +1,25 @@
 from rest_framework import serializers
+from organization.models import AssetCategory
 from .models import Asset
 
 
 class AssetListSerializer(serializers.ModelSerializer):
-    category_name = serializers.CharField(source='category.name', read_only=True)
+    category = serializers.SerializerMethodField()
+    category_id = serializers.PrimaryKeyRelatedField(
+        source='category', queryset=AssetCategory.objects.all(), write_only=True, required=False,
+    )
 
     class Meta:
         model = Asset
         fields = [
-            'id', 'tag', 'name', 'category', 'category_name', 'serial_number',
+            'id', 'tag', 'name', 'category', 'category_id', 'serial_number',
             'acquisition_date', 'acquisition_cost', 'condition', 'location',
             'is_bookable', 'status', 'department', 'created_at',
         ]
         read_only_fields = ['tag', 'created_at']
 
-    def to_internal_value(self, data):
-        data = data.copy()
-        if 'category_id' in data and 'category' not in data:
-            data['category'] = data.pop('category_id')
-        return super().to_internal_value(data)
+    def get_category(self, obj):
+        return obj.category.name if obj.category_id else None
 
 
 class AssetDetailSerializer(AssetListSerializer):

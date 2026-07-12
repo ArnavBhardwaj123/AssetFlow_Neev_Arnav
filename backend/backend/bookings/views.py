@@ -7,7 +7,7 @@ from .serializers import BookingSerializer, BookingCreateSerializer
 
 
 class BookingViewSet(viewsets.ModelViewSet):
-    queryset = Booking.objects.all()
+    queryset = Booking.objects.order_by('-created_at')
 
     def get_queryset(self):
         qs = super().get_queryset()
