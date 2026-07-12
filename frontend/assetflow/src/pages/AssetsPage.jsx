@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchAssets, fetchCategories, createCategory, createAsset } from '../api'
+import { fetchAssets, fetchCategories, createCategory, createAsset, getErrorMessage } from '../api'
 
 const emptyAsset = {
   name: '',
@@ -54,7 +54,7 @@ function AssetsPage({ token }) {
       await createAsset(token, payload)
       setForm(emptyAsset)
     } catch (err) {
-      setError(err.detail || 'Unable to create asset.')
+      setError(getErrorMessage(err, 'Unable to create asset.'))
     }
   }
 
@@ -83,7 +83,7 @@ function AssetsPage({ token }) {
       setNewCategoryName('')
       setAddingCategory(false)
     } catch (err) {
-      setCategoryError(err.detail || 'Unable to create category.')
+      setCategoryError(getErrorMessage(err, 'Unable to create category.'))
     } finally {
       setSavingCategory(false)
     }

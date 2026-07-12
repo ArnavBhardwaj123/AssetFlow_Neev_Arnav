@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchCategories, createCategory } from '../api'
+import { fetchCategories, createCategory, getErrorMessage } from '../api'
 
 const initialForm = { name: '', description: '' }
 
@@ -26,7 +26,7 @@ function CategoriesPage({ token }) {
       setForm(initialForm)
       setStatus('Category created.')
     } catch (err) {
-      setError(err.detail || 'Unable to create category.')
+      setError(getErrorMessage(err, 'Unable to create category.'))
     }
   }
 

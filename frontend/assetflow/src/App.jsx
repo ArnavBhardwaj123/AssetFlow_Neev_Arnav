@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import AuthPanel from './components/AuthPanel'
 import Dashboard from './components/Dashboard'
-import { login, signup, fetchMe } from './api'
+import { login, signup, fetchMe, getErrorMessage } from './api'
 import { useLocalStorage } from './hooks'
 import './App.css'
 
@@ -42,7 +42,7 @@ function App() {
       setRefreshToken(result.tokens.refresh)
       setUser(result.user)
     } catch (err) {
-      setError(err.detail || 'Unable to authenticate. Please try again.')
+      setError(getErrorMessage(err, 'Unable to authenticate. Please try again.'))
     } finally {
       setLoading(false)
     }

@@ -28,6 +28,24 @@ const authHeaders = (token) =>
       }
     : {}
 
+// DRF returns errors in several shapes depending on where validation failed:
+// {detail: "..."} for explicit errors, {non_field_errors: [...]} for
+// serializer-level validate() failures, or {field_name: ["message"]} for
+// per-field validation. This normalizes all of them into one readable string.
+export const getErrorMessage = (err, fallback = 'Something went wrong. Please try again.') => {
+  if (!err) return fallback
+  if (typeof err === 'string') return err
+  if (err.detail) return err.detail
+  if (err.non_field_errors) {
+    return Array.isArray(err.non_field_errors) ? err.non_field_errors.join(' ') : err.non_field_errors
+  }
+  const fieldErrors = Object.entries(err)
+    .filter(([key, value]) => Array.isArray(value) && typeof value[0] === 'string')
+    .map(([key, value]) => `${key}: ${value.join(' ')}`)
+  if (fieldErrors.length) return fieldErrors.join(' | ')
+  return fallback
+}
+
 export const signup = (name, email, password) =>
   request('/auth/signup/', {
     method: 'POST',

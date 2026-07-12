@@ -7,6 +7,7 @@ import {
   fetchAssets,
   fetchEmployees,
   fetchDepartments,
+  getErrorMessage,
 } from '../api'
 
 const initialForm = {
@@ -57,7 +58,7 @@ function TransferRequestsPage({ token }) {
       setForm(initialForm)
       refreshRequests()
     } catch (err) {
-      setError(err.detail || 'Unable to create request.')
+      setError(getErrorMessage(err, 'Unable to create request.'))
     }
   }
 
@@ -72,7 +73,7 @@ function TransferRequestsPage({ token }) {
       await approveTransferRequest(token, id)
       refreshRequests()
     } catch (err) {
-      setError(err.detail || 'Unable to approve request.')
+      setError(getErrorMessage(err, 'Unable to approve request.'))
     }
   }
 
@@ -82,7 +83,7 @@ function TransferRequestsPage({ token }) {
       await rejectTransferRequest(token, id)
       refreshRequests()
     } catch (err) {
-      setError(err.detail || 'Unable to reject request.')
+      setError(getErrorMessage(err, 'Unable to reject request.'))
     }
   }
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchAuditCycles, createAuditCycle, closeAuditCycle } from '../api'
+import { fetchAuditCycles, createAuditCycle, closeAuditCycle, getErrorMessage } from '../api'
 
 const initialForm = { name: '', start_date: '', end_date: '' }
 
@@ -26,7 +26,7 @@ function AuditPage({ token }) {
       setForm(initialForm)
       setStatus('Audit cycle scheduled.')
     } catch (err) {
-      setError(err.detail || 'Unable to create audit cycle.')
+      setError(getErrorMessage(err, 'Unable to create audit cycle.'))
     }
   }
 
@@ -38,7 +38,7 @@ function AuditPage({ token }) {
       setStatus('Audit cycle closed.')
       setCycles((prev) => prev.map((cycle) => (cycle.id === id ? updated : cycle)))
     } catch (err) {
-      setError(err.detail || 'Unable to close cycle.')
+      setError(getErrorMessage(err, 'Unable to close cycle.'))
     }
   }
 

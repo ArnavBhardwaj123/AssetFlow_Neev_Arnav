@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchMaintenanceRequests, createMaintenanceRequest, transitionMaintenanceRequest, fetchAssets } from '../api'
+import { fetchMaintenanceRequests, createMaintenanceRequest, transitionMaintenanceRequest, fetchAssets, getErrorMessage } from '../api'
 
 const initialForm = { asset_id: '', issue: '', priority: 'medium' }
 
@@ -44,7 +44,7 @@ function MaintenancePage({ token }) {
       setForm(initialForm)
       setStatus('Maintenance request created.')
     } catch (err) {
-      setError(err.detail || 'Unable to create maintenance request.')
+      setError(getErrorMessage(err, 'Unable to create maintenance request.'))
     }
   }
 
@@ -56,7 +56,7 @@ function MaintenancePage({ token }) {
       setStatus(`Maintenance request updated to "${updated.status}".`)
       setRequests((prev) => prev.map((request) => (request.id === id ? updated : request)))
     } catch (err) {
-      setError(err.detail || 'Unable to update maintenance request.')
+      setError(getErrorMessage(err, 'Unable to update maintenance request.'))
     }
   }
 

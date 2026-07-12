@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchAllocations, createAllocation, returnAllocation, fetchAssets, fetchEmployees, fetchDepartments } from '../api'
+import { fetchAllocations, createAllocation, returnAllocation, fetchAssets, fetchEmployees, fetchDepartments, getErrorMessage } from '../api'
 
 const initialForm = {
   asset_id: '',
@@ -54,7 +54,7 @@ function AllocationsPage({ token }) {
       setForm(initialForm)
       refreshAllocations()
     } catch (err) {
-      setError(err.detail || 'Unable to create allocation.')
+      setError(getErrorMessage(err, 'Unable to create allocation.'))
     }
   }
 
@@ -67,7 +67,7 @@ function AllocationsPage({ token }) {
       setStatus('Allocation returned successfully.')
       refreshAllocations()
     } catch (err) {
-      setError(err.detail || 'Unable to return allocation.')
+      setError(getErrorMessage(err, 'Unable to return allocation.'))
     }
   }
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchAssets, fetchAssetBookings, createBooking, cancelBooking } from '../api'
+import { fetchAssets, fetchAssetBookings, createBooking, cancelBooking, getErrorMessage } from '../api'
 
 const initialForm = { asset_id: '', start_date: '', end_date: '', purpose: '' }
 
@@ -39,7 +39,7 @@ function BookingsPage({ token }) {
       setForm(initialForm)
       setStatus('Booking created.')
     } catch (err) {
-      setError(err.detail || 'Unable to create booking.')
+      setError(getErrorMessage(err, 'Unable to create booking.'))
     }
   }
 

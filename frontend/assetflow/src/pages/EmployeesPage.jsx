@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchEmployees, promoteEmployee } from '../api'
+import { fetchEmployees, promoteEmployee, getErrorMessage } from '../api'
 
 function EmployeesPage({ token }) {
   const [employees, setEmployees] = useState([])
@@ -24,7 +24,7 @@ function EmployeesPage({ token }) {
       await promoteEmployee(token, selectedEmployee, selectedRole)
       setStatus('Employee role updated.')
     } catch (err) {
-      setError(err.detail || 'Unable to update employee role.')
+      setError(getErrorMessage(err, 'Unable to update employee role.'))
     }
   }
 

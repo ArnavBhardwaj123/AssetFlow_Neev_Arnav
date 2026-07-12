@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchDepartments, createDepartment, fetchEmployees } from '../api'
+import { fetchDepartments, createDepartment, fetchEmployees, getErrorMessage } from '../api'
 
 const initialForm = { name: '', head_id: '' }
 
@@ -32,7 +32,7 @@ function DepartmentsPage({ token }) {
       setForm(initialForm)
       setStatus('Department created.')
     } catch (err) {
-      setError(err.detail || 'Unable to create department.')
+      setError(getErrorMessage(err, 'Unable to create department.'))
     }
   }
 
