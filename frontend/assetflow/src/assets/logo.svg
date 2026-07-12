@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100" height="100">
+  <!-- Background -->
+  <rect width="512" height="512" fill="none"/>
+  
+  <!-- Hexagon/3D cube shape -->
+  <g transform="translate(120, 140)">
+    <!-- Dark blue left face -->
+    <polygon points="80,0 80,80 0,120 0,40" fill="#1e3a5f"/>
+    <!-- Teal top face -->
+    <polygon points="80,0 160,40 160,120 80,80" fill="#2b7a8e"/>
+    <!-- Light teal right face -->
+    <polygon points="160,40 160,120 80,160 0,120" fill="#4fa99f"/>
+    <!-- Arrow accent -->
+    <path d="M 40 60 L 100 20 L 120 100" stroke="#86efac" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+  
+  <!-- Text -->
+  <text x="240" y="180" font-family="'Plus Jakarta Sans', sans-serif" font-size="56" font-weight="800" fill="#0f172a">AssetFlow</text>
+  <text x="240" y="230" font-family="'Inter', sans-serif" font-size="20" font-weight="600" fill="#2563eb">Enterprise Asset &amp; Resource</text>
+  <text x="240" y="260" font-family="'Inter', sans-serif" font-size="20" font-weight="600" fill="#2563eb">Management System</text>
+</svg>

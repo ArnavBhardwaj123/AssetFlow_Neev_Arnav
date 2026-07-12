@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import logo from '../assets/logo.svg'
 import DashboardPage from '../pages/DashboardPage'
 import AssetsPage from '../pages/AssetsPage'
 import TransferRequestsPage from '../pages/TransferRequestsPage'
@@ -67,10 +68,10 @@ function Dashboard({ user, token, onLogout }) {
     <div className="dashboard-page">
       <aside className="dashboard-sidebar">
         <div className="sidebar-brand">
-          <div className="sidebar-logo">AF</div>
+          <img src={logo} alt="AssetFlow" className="sidebar-logo-image" />
           <div>
             <p className="sidebar-title">AssetFlow</p>
-            <p className="sidebar-subtitle">Asset management</p>
+            <p className="sidebar-subtitle">Asset Management</p>
           </div>
         </div>
 
