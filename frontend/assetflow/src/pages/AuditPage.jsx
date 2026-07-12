@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchAuditCycles, createAuditCycle } from '../api'
+import { fetchAuditCycles, createAuditCycle, closeAuditCycle } from '../api'
 
 const initialForm = { name: '', start_date: '', end_date: '' }
 
@@ -34,9 +34,9 @@ function AuditPage({ token }) {
     setError('')
     setStatus('')
     try {
-      await closeAuditCycle(token, id)
+      const updated = await closeAuditCycle(token, id)
       setStatus('Audit cycle closed.')
-      setCycles((prev) => prev.map((cycle) => (cycle.id === id ? { ...cycle, status: 'closed' } : cycle)))
+      setCycles((prev) => prev.map((cycle) => (cycle.id === id ? updated : cycle)))
     } catch (err) {
       setError(err.detail || 'Unable to close cycle.')
     }
@@ -70,12 +70,14 @@ function AuditPage({ token }) {
                 {cycles.map((cycle) => (
                   <tr key={cycle.id}>
                     <td>{cycle.name}</td>
-                    <td>{cycle.start_date} → {cycle.end_date}</td>
+                    <td>{cycle.date_from} → {cycle.date_to}</td>
                     <td>{cycle.status || 'Scheduled'}</td>
                     <td>
-                      <button type="button" className="secondary-button" onClick={() => handleClose(cycle.id)}>
-                        Close cycle
-                      </button>
+                      {cycle.status !== 'closed' && (
+                        <button type="button" className="secondary-button" onClick={() => handleClose(cycle.id)}>
+                          Close cycle
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

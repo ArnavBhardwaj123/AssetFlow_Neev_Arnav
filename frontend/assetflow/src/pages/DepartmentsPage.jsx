@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { fetchDepartments, createDepartment } from '../api'
+import { fetchDepartments, createDepartment, fetchEmployees } from '../api'
 
-const initialForm = { name: '', manager: '' }
+const initialForm = { name: '', head_id: '' }
 
 function DepartmentsPage({ token }) {
   const [departments, setDepartments] = useState([])
+  const [employees, setEmployees] = useState([])
   const [form, setForm] = useState(initialForm)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
@@ -14,14 +15,19 @@ function DepartmentsPage({ token }) {
     fetchDepartments(token)
       .then(setDepartments)
       .catch(() => setError('Unable to load departments.'))
+    fetchEmployees(token)
+      .then(setEmployees)
+      .catch(() => setError('Unable to load employees.'))
   }, [token])
 
   const submitDepartment = async (event) => {
     event.preventDefault()
     setError('')
     setStatus('')
+    const payload = { ...form }
+    if (!payload.head_id) delete payload.head_id
     try {
-      const newDepartment = await createDepartment(token, form)
+      const newDepartment = await createDepartment(token, payload)
       setDepartments((prev) => [newDepartment, ...prev])
       setForm(initialForm)
       setStatus('Department created.')
@@ -49,14 +55,14 @@ function DepartmentsPage({ token }) {
               <thead>
                 <tr>
                   <th>Name</th>
-                  <th>Manager</th>
+                  <th>Head</th>
                 </tr>
               </thead>
               <tbody>
                 {departments.map((department) => (
                   <tr key={department.id}>
                     <td>{department.name}</td>
-                    <td>{department.manager || 'Unassigned'}</td>
+                    <td>{department.head_name || 'Unassigned'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -74,8 +80,15 @@ function DepartmentsPage({ token }) {
               <input value={form.name} onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))} required />
             </label>
             <label>
-              Manager
-              <input value={form.manager} onChange={(e) => setForm((prev) => ({ ...prev, manager: e.target.value }))} />
+              Department head <span className="optional-tag">(optional)</span>
+              <select value={form.head_id} onChange={(e) => setForm((prev) => ({ ...prev, head_id: e.target.value }))}>
+                <option value="">Unassigned</option>
+                {employees.map((employee) => (
+                  <option key={employee.id} value={employee.id}>
+                    {employee.name}
+                  </option>
+                ))}
+              </select>
             </label>
             {status && <div className="page-success">{status}</div>}
             {error && <div className="page-error">{error}</div>}

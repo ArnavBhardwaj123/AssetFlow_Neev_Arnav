@@ -1,9 +1,24 @@
 import { useEffect, useState } from 'react'
-import { fetchMaintenanceRequests, createMaintenanceRequest, transitionMaintenanceRequest } from '../api'
+import { fetchMaintenanceRequests, createMaintenanceRequest, transitionMaintenanceRequest, fetchAssets } from '../api'
 
 const initialForm = { asset_id: '', issue: '', priority: 'medium' }
 
+// Mirrors the backend's ALLOWED_TRANSITIONS/ACTION_TO_STATUS maps — only the
+// action(s) valid for a request's current status should ever be shown.
+const NEXT_ACTIONS = {
+  pending: [
+    { action: 'approve', label: 'Approve', className: 'secondary-button' },
+    { action: 'reject', label: 'Reject', className: 'link-button small' },
+  ],
+  approved: [{ action: 'assign_technician', label: 'Assign technician', className: 'secondary-button' }],
+  technician_assigned: [{ action: 'start_progress', label: 'Start progress', className: 'secondary-button' }],
+  in_progress: [{ action: 'resolve', label: 'Resolve', className: 'secondary-button' }],
+  rejected: [],
+  resolved: [],
+}
+
 function MaintenancePage({ token }) {
+  const [assets, setAssets] = useState([])
   const [requests, setRequests] = useState([])
   const [form, setForm] = useState(initialForm)
   const [error, setError] = useState('')
@@ -11,6 +26,9 @@ function MaintenancePage({ token }) {
 
   useEffect(() => {
     if (!token) return
+    fetchAssets(token)
+      .then(setAssets)
+      .catch(() => setError('Unable to load assets.'))
     fetchMaintenanceRequests(token)
       .then(setRequests)
       .catch(() => setError('Unable to load maintenance requests.'))
@@ -34,9 +52,9 @@ function MaintenancePage({ token }) {
     setError('')
     setStatus('')
     try {
-      await transitionMaintenanceRequest(token, id, { action })
-      setStatus(`Maintenance request ${action}ed successfully.`)
-      setRequests((prev) => prev.map((request) => (request.id === id ? { ...request, status: action } : request)))
+      const updated = await transitionMaintenanceRequest(token, id, { action })
+      setStatus(`Maintenance request updated to "${updated.status}".`)
+      setRequests((prev) => prev.map((request) => (request.id === id ? updated : request)))
     } catch (err) {
       setError(err.detail || 'Unable to update maintenance request.')
     }
@@ -70,18 +88,18 @@ function MaintenancePage({ token }) {
               <tbody>
                 {requests.map((request) => (
                   <tr key={request.id}>
-                    <td>{request.asset_name || request.asset}</td>
-                    <td>{request.issue}</td>
+                    <td>{request.asset_name || `Asset #${request.asset}`}</td>
+                    <td>{request.issue_description}</td>
                     <td>{request.priority}</td>
                     <td>{request.status || 'Open'}</td>
                     <td>
                       <div className="action-buttons">
-                        <button type="button" className="secondary-button" onClick={() => handleTransition(request.id, 'approve')}>
-                          Approve
-                        </button>
-                        <button type="button" className="link-button small" onClick={() => handleTransition(request.id, 'resolve')}>
-                          Resolve
-                        </button>
+                        {(NEXT_ACTIONS[request.status] || []).map(({ action, label, className }) => (
+                          <button key={action} type="button" className={className} onClick={() => handleTransition(request.id, action)}>
+                            {label}
+                          </button>
+                        ))}
+                        {!(NEXT_ACTIONS[request.status] || []).length && <span className="muted-copy">No actions</span>}
                       </div>
                     </td>
                   </tr>
@@ -97,8 +115,15 @@ function MaintenancePage({ token }) {
           </div>
           <form className="card-body form-grid" onSubmit={submitRequest}>
             <label>
-              Asset ID
-              <input value={form.asset_id} onChange={(e) => setForm((prev) => ({ ...prev, asset_id: e.target.value }))} required />
+              Asset
+              <select value={form.asset_id} onChange={(e) => setForm((prev) => ({ ...prev, asset_id: e.target.value }))} required>
+                <option value="">Select asset</option>
+                {assets.map((asset) => (
+                  <option key={asset.id} value={asset.id}>
+                    {asset.name}
+                  </option>
+                ))}
+              </select>
             </label>
             <label>
               Issue summary

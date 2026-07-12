@@ -3,12 +3,34 @@ from .models import Allocation, TransferRequest
 
 
 class AllocationReadSerializer(serializers.ModelSerializer):
+    asset_name = serializers.SerializerMethodField()
+    holder_type = serializers.SerializerMethodField()
+    holder_id = serializers.SerializerMethodField()
+    holder_name = serializers.SerializerMethodField()
+
     class Meta:
         model = Allocation
         fields = [
-            'id', 'asset_id', 'employee_id', 'department_id',
+            'id', 'asset_id', 'asset_name', 'holder_type', 'holder_id', 'holder_name',
             'expected_return_date', 'returned_at', 'condition_notes', 'status', 'created_at',
         ]
+
+    def get_asset_name(self, obj):
+        return obj.asset.name if obj.asset_id else None
+
+    def get_holder_type(self, obj):
+        if obj.employee_id:
+            return 'employee'
+        if obj.department_id:
+            return 'department'
+        return None
+
+    def get_holder_id(self, obj):
+        return obj.employee_id or obj.department_id
+
+    def get_holder_name(self, obj):
+        holder = obj.employee or obj.department
+        return holder.name if holder else None
 
 
 class AllocationCreateSerializer(serializers.ModelSerializer):
@@ -63,9 +85,15 @@ class AllocationCreateSerializer(serializers.ModelSerializer):
 
 
 class TransferRequestSerializer(serializers.ModelSerializer):
+    asset_name = serializers.SerializerMethodField()
+    to_holder_name = serializers.SerializerMethodField()
+
     class Meta:
         model = TransferRequest
-        fields = ['id', 'asset', 'to_holder_type', 'to_holder_id', 'reason', 'status', 'created_at']
+        fields = [
+            'id', 'asset', 'asset_name', 'to_holder_type', 'to_holder_id',
+            'to_holder_name', 'reason', 'status', 'created_at',
+        ]
         read_only_fields = ['status', 'created_at']
 
     def to_internal_value(self, data):
@@ -73,6 +101,18 @@ class TransferRequestSerializer(serializers.ModelSerializer):
         if 'asset_id' in data and 'asset' not in data:
             data['asset'] = data.pop('asset_id')
         return super().to_internal_value(data)
+
+    def get_asset_name(self, obj):
+        return obj.asset.name if obj.asset_id else None
+
+    def get_to_holder_name(self, obj):
+        if obj.to_holder_type == 'employee':
+            from django.contrib.auth import get_user_model
+            holder = get_user_model().objects.filter(pk=obj.to_holder_id).first()
+        else:
+            from organization.models import Department
+            holder = Department.objects.filter(pk=obj.to_holder_id).first()
+        return holder.name if holder else None
 
     def create(self, validated_data):
         validated_data['requested_by'] = self.context['request'].user

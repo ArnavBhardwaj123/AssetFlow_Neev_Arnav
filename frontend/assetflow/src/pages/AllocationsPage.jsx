@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react'
-import { fetchAllocations, createAllocation, returnAllocation, fetchAssets, fetchEmployees } from '../api'
+import { fetchAllocations, createAllocation, returnAllocation, fetchAssets, fetchEmployees, fetchDepartments } from '../api'
 
 const initialForm = {
   asset_id: '',
   holder_type: 'employee',
   holder_id: '',
-  start_date: '',
   end_date: '',
 }
+
+const formatDate = (value) => (value ? new Date(value).toLocaleDateString() : '—')
 
 function AllocationsPage({ token }) {
   const [allocations, setAllocations] = useState([])
   const [assets, setAssets] = useState([])
   const [employees, setEmployees] = useState([])
+  const [departments, setDepartments] = useState([])
   const [form, setForm] = useState(initialForm)
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
@@ -29,6 +31,9 @@ function AllocationsPage({ token }) {
     fetchEmployees(token)
       .then(setEmployees)
       .catch(() => setError('Unable to load employees.'))
+    fetchDepartments(token)
+      .then(setDepartments)
+      .catch(() => setError('Unable to load departments.'))
   }, [token])
 
   const refreshAllocations = () => {
@@ -41,8 +46,10 @@ function AllocationsPage({ token }) {
     event.preventDefault()
     setError('')
     setStatus('')
+    const payload = { ...form }
+    if (!payload.end_date) delete payload.end_date
     try {
-      await createAllocation(token, form)
+      await createAllocation(token, payload)
       setStatus('Allocation created successfully.')
       setForm(initialForm)
       refreshAllocations()
@@ -66,8 +73,10 @@ function AllocationsPage({ token }) {
 
   const updateField = (field) => (event) => {
     const value = event.target.value
-    setForm((prev) => ({ ...prev, [field]: value }))
+    setForm((prev) => ({ ...prev, [field]: value, ...(field === 'holder_type' ? { holder_id: '' } : {}) }))
   }
+
+  const holderOptions = form.holder_type === 'employee' ? employees : departments
 
   return (
     <div className="page-panel">
@@ -100,9 +109,9 @@ function AllocationsPage({ token }) {
                 <tbody>
                   {allocations.map((allocation) => (
                     <tr key={allocation.id}>
-                      <td>{allocation.asset_name || allocation.asset}</td>
-                      <td>{allocation.holder_name || allocation.holder_id}</td>
-                      <td>{allocation.start_date}</td>
+                      <td>{allocation.asset_name || `Asset #${allocation.asset_id}`}</td>
+                      <td>{allocation.holder_name || `#${allocation.holder_id}`}</td>
+                      <td>{formatDate(allocation.created_at)}</td>
                       <td>{allocation.status || 'Active'}</td>
                       <td>
                         <button type="button" className="link-button small" onClick={() => handleReturn(allocation)}>
@@ -141,16 +150,19 @@ function AllocationsPage({ token }) {
               </select>
             </label>
             <label>
-              Holder ID
-              <input value={form.holder_id} onChange={updateField('holder_id')} required />
+              Holder
+              <select value={form.holder_id} onChange={updateField('holder_id')} required>
+                <option value="">Select {form.holder_type === 'employee' ? 'an employee' : 'a department'}</option>
+                {holderOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name}
+                  </option>
+                ))}
+              </select>
             </label>
             <label>
-              Start date
-              <input type="date" value={form.start_date} onChange={updateField('start_date')} required />
-            </label>
-            <label>
-              End date
-              <input type="date" value={form.end_date} onChange={updateField('end_date')} required />
+              Expected return date <span className="optional-tag">(optional)</span>
+              <input type="date" value={form.end_date} onChange={updateField('end_date')} />
             </label>
             {status && <div className="page-success">{status}</div>}
             {error && <div className="page-error">{error}</div>}

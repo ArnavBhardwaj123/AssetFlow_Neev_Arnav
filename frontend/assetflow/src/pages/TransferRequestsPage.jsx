@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react'
-import { fetchTransferRequests, createTransferRequest, approveTransferRequest, rejectTransferRequest, fetchAssets, fetchEmployees } from '../api'
+import {
+  fetchTransferRequests,
+  createTransferRequest,
+  approveTransferRequest,
+  rejectTransferRequest,
+  fetchAssets,
+  fetchEmployees,
+  fetchDepartments,
+} from '../api'
 
 const initialForm = {
   asset_id: '',
@@ -11,6 +19,7 @@ const initialForm = {
 function TransferRequestsPage({ token }) {
   const [assets, setAssets] = useState([])
   const [employees, setEmployees] = useState([])
+  const [departments, setDepartments] = useState([])
   const [requests, setRequests] = useState([])
   const [form, setForm] = useState(initialForm)
   const [status, setStatus] = useState('')
@@ -24,6 +33,9 @@ function TransferRequestsPage({ token }) {
     fetchEmployees(token)
       .then(setEmployees)
       .catch(() => setError('Unable to load employees.'))
+    fetchDepartments(token)
+      .then(setDepartments)
+      .catch(() => setError('Unable to load departments.'))
     fetchTransferRequests(token)
       .then(setRequests)
       .catch(() => setError('Unable to load transfer requests.'))
@@ -51,7 +63,7 @@ function TransferRequestsPage({ token }) {
 
   const updateField = (field) => (event) => {
     const value = event.target.value
-    setForm((prev) => ({ ...prev, [field]: value }))
+    setForm((prev) => ({ ...prev, [field]: value, ...(field === 'to_holder_type' ? { to_holder_id: '' } : {}) }))
   }
 
   const handleApprove = async (id) => {
@@ -73,6 +85,8 @@ function TransferRequestsPage({ token }) {
       setError(err.detail || 'Unable to reject request.')
     }
   }
+
+  const holderOptions = form.to_holder_type === 'employee' ? employees : departments
 
   return (
     <div className="page-panel">
@@ -105,8 +119,8 @@ function TransferRequestsPage({ token }) {
                 <tbody>
                   {requests.map((request) => (
                     <tr key={request.id}>
-                      <td>{request.asset_name || request.asset}</td>
-                      <td>{request.to_holder_name || request.to_holder_id}</td>
+                      <td>{request.asset_name || `Asset #${request.asset}`}</td>
+                      <td>{request.to_holder_name || `#${request.to_holder_id}`}</td>
                       <td>{request.status}</td>
                       <td>{request.reason}</td>
                       <td>
@@ -153,12 +167,19 @@ function TransferRequestsPage({ token }) {
               </select>
             </label>
             <label>
-              To holder ID
-              <input value={form.to_holder_id} onChange={updateField('to_holder_id')} required />
+              To holder
+              <select value={form.to_holder_id} onChange={updateField('to_holder_id')} required>
+                <option value="">Select {form.to_holder_type === 'employee' ? 'an employee' : 'a department'}</option>
+                {holderOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name}
+                  </option>
+                ))}
+              </select>
             </label>
             <label>
-              Reason
-              <textarea value={form.reason} onChange={updateField('reason')} rows={4} required />
+              Reason <span className="optional-tag">(optional)</span>
+              <textarea value={form.reason} onChange={updateField('reason')} rows={4} />
             </label>
             {status && <div className="page-success">{status}</div>}
             {error && <div className="page-error">{error}</div>}

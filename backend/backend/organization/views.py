@@ -1,8 +1,8 @@
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.permissions import IsAdminUser
 from django.contrib.auth import get_user_model
+from accounts.permissions import IsAppAdmin
 from .models import Department, AssetCategory
 from .serializers import DepartmentSerializer, CategorySerializer, EmployeeSerializer
 
@@ -44,7 +44,7 @@ class EmployeeViewSet(viewsets.ReadOnlyModelViewSet):
             qs = qs.filter(status=stat)
         return qs
 
-    @action(detail=True, methods=['post'], permission_classes=[IsAdminUser])
+    @action(detail=True, methods=['post'], permission_classes=[IsAppAdmin])
     def promote(self, request, pk=None):
         user = self.get_object()
         raw = request.data.get('role', '')

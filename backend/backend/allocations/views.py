@@ -9,13 +9,18 @@ from .serializers import AllocationReadSerializer, AllocationCreateSerializer, T
 
 
 class AllocationViewSet(viewsets.ModelViewSet):
-    queryset = Allocation.objects.order_by('-created_at')
+    queryset = Allocation.objects.select_related('asset', 'employee', 'department').order_by('-created_at')
 
     def get_queryset(self):
         qs = super().get_queryset()
         asset_pk = self.kwargs.get('asset_pk')
         if asset_pk:
-            qs = qs.filter(asset_id=asset_pk)
+            # Full history (active + returned) when viewing a specific asset's record.
+            return qs.filter(asset_id=asset_pk)
+        if self.action == 'list':
+            status_param = self.request.query_params.get('status', 'active')
+            if status_param != 'all':
+                qs = qs.filter(status=status_param)
         return qs
 
     def get_serializer_class(self):
@@ -51,7 +56,7 @@ class AllocationViewSet(viewsets.ModelViewSet):
 
 
 class TransferRequestViewSet(viewsets.ModelViewSet):
-    queryset = TransferRequest.objects.order_by('-created_at')
+    queryset = TransferRequest.objects.select_related('asset').order_by('-created_at')
     serializer_class = TransferRequestSerializer
 
     def create(self, request, *args, **kwargs):

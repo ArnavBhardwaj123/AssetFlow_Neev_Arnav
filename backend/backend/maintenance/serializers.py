@@ -3,13 +3,18 @@ from .models import MaintenanceRequest
 
 
 class MaintenanceRequestSerializer(serializers.ModelSerializer):
+    asset_name = serializers.SerializerMethodField()
+
     class Meta:
         model = MaintenanceRequest
         fields = [
-            'id', 'asset', 'reported_by', 'issue_description', 'priority',
+            'id', 'asset', 'asset_name', 'reported_by', 'issue_description', 'priority',
             'photo', 'status', 'technician_name', 'created_at', 'updated_at',
         ]
         read_only_fields = ['reported_by', 'status', 'created_at', 'updated_at']
+
+    def get_asset_name(self, obj):
+        return obj.asset.name if obj.asset_id else None
 
     def to_internal_value(self, data):
         data = data.copy()

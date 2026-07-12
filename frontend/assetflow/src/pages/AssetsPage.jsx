@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchAssets, createAsset } from '../api'
+import { fetchAssets, fetchCategories, createCategory, createAsset } from '../api'
 
 const emptyAsset = {
   name: '',
@@ -9,14 +9,25 @@ const emptyAsset = {
   acquisition_cost: '',
   condition: '',
   location: '',
-  is_bookable: false,
 }
+
+const ADD_CATEGORY_VALUE = '__add_category__'
+
+// Only these are required by the business rules; everything else is optional
+// and should be omitted from the request entirely (not sent as '') so the
+// backend's own defaults/nullable columns apply.
+const OPTIONAL_FIELDS = ['serial_number', 'acquisition_cost', 'condition', 'location']
 
 function AssetsPage({ token }) {
   const [assets, setAssets] = useState([])
+  const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [form, setForm] = useState(emptyAsset)
   const [error, setError] = useState('')
+  const [addingCategory, setAddingCategory] = useState(false)
+  const [newCategoryName, setNewCategoryName] = useState('')
+  const [categoryError, setCategoryError] = useState('')
+  const [savingCategory, setSavingCategory] = useState(false)
 
   useEffect(() => {
     if (!token) return
@@ -24,13 +35,23 @@ function AssetsPage({ token }) {
       .then(setAssets)
       .catch(() => setError('Unable to load assets.'))
       .finally(() => setLoading(false))
+
+    fetchCategories(token)
+      .then(setCategories)
+      .catch(() => setError('Unable to load categories.'))
   }, [token])
 
   const submitAsset = async (event) => {
     event.preventDefault()
     setError('')
+
+    const payload = { ...form }
+    OPTIONAL_FIELDS.forEach((field) => {
+      if (payload[field] === '') delete payload[field]
+    })
+
     try {
-      await createAsset(token, form)
+      await createAsset(token, payload)
       setForm(emptyAsset)
     } catch (err) {
       setError(err.detail || 'Unable to create asset.')
@@ -38,8 +59,40 @@ function AssetsPage({ token }) {
   }
 
   const updateField = (field) => (event) => {
-    const value = field === 'is_bookable' ? event.target.checked : event.target.value
-    setForm((prev) => ({ ...prev, [field]: value }))
+    setForm((prev) => ({ ...prev, [field]: event.target.value }))
+  }
+
+  const handleCategoryChange = (event) => {
+    const { value } = event.target
+    if (value === ADD_CATEGORY_VALUE) {
+      setAddingCategory(true)
+      setCategoryError('')
+      return
+    }
+    setForm((prev) => ({ ...prev, category_id: value }))
+  }
+
+  const saveNewCategory = async () => {
+    if (!newCategoryName.trim()) return
+    setSavingCategory(true)
+    setCategoryError('')
+    try {
+      const category = await createCategory(token, { name: newCategoryName.trim() })
+      setCategories((prev) => [...prev, category])
+      setForm((prev) => ({ ...prev, category_id: category.id }))
+      setNewCategoryName('')
+      setAddingCategory(false)
+    } catch (err) {
+      setCategoryError(err.detail || 'Unable to create category.')
+    } finally {
+      setSavingCategory(false)
+    }
+  }
+
+  const cancelNewCategory = () => {
+    setAddingCategory(false)
+    setNewCategoryName('')
+    setCategoryError('')
   }
 
   return (
@@ -94,32 +147,56 @@ function AssetsPage({ token }) {
               <input value={form.name} onChange={updateField('name')} required />
             </label>
             <label>
-              Category ID
-              <input value={form.category_id} onChange={updateField('category_id')} required />
+              Category
+              <select value={form.category_id} onChange={handleCategoryChange} required>
+                <option value="" disabled>
+                  Select a category
+                </option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+                <option value={ADD_CATEGORY_VALUE}>+ Add new category</option>
+              </select>
             </label>
-            <label>
-              Serial number
-              <input value={form.serial_number} onChange={updateField('serial_number')} required />
-            </label>
+
+            {addingCategory && (
+              <div className="inline-add-row">
+                <input
+                  value={newCategoryName}
+                  onChange={(event) => setNewCategoryName(event.target.value)}
+                  placeholder="New category name"
+                  autoFocus
+                />
+                <button type="button" className="secondary-button" onClick={saveNewCategory} disabled={savingCategory}>
+                  {savingCategory ? 'Saving…' : 'Save'}
+                </button>
+                <button type="button" className="link-button" onClick={cancelNewCategory}>
+                  Cancel
+                </button>
+              </div>
+            )}
+            {categoryError && <div className="page-error">{categoryError}</div>}
             <label>
               Acquisition date
               <input type="date" value={form.acquisition_date} onChange={updateField('acquisition_date')} required />
             </label>
             <label>
-              Acquisition cost
-              <input type="number" value={form.acquisition_cost} onChange={updateField('acquisition_cost')} required />
+              Serial number <span className="optional-tag">(optional)</span>
+              <input value={form.serial_number} onChange={updateField('serial_number')} />
             </label>
             <label>
-              Condition
-              <input value={form.condition} onChange={updateField('condition')} required />
+              Acquisition cost <span className="optional-tag">(optional)</span>
+              <input type="number" value={form.acquisition_cost} onChange={updateField('acquisition_cost')} />
             </label>
             <label>
-              Location
-              <input value={form.location} onChange={updateField('location')} required />
+              Condition <span className="optional-tag">(optional)</span>
+              <input value={form.condition} onChange={updateField('condition')} />
             </label>
-            <label className="checkbox-label">
-              <input type="checkbox" checked={form.is_bookable} onChange={updateField('is_bookable')} />
-              Bookable
+            <label>
+              Location <span className="optional-tag">(optional)</span>
+              <input value={form.location} onChange={updateField('location')} />
             </label>
             {error && <div className="page-error">{error}</div>}
             <button type="submit" className="primary-button">Create asset</button>

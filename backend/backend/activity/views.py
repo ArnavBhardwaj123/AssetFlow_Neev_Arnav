@@ -25,6 +25,6 @@ class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
 
 class ActivityLogView(APIView):
     def get(self, request):
-        logs = ActivityLog.objects.order_by('-created_at')[:100]
+        logs = ActivityLog.objects.select_related('actor').order_by('-created_at')[:100]
         data = ActivityLogSerializer(logs, many=True).data
         return Response({'count': len(data), 'results': data})

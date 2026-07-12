@@ -6,14 +6,20 @@ User = get_user_model()
 
 
 class DepartmentSerializer(serializers.ModelSerializer):
+    head_id = serializers.PrimaryKeyRelatedField(
+        source='head', queryset=User.objects.all(), required=False, allow_null=True,
+    )
+    head_name = serializers.SerializerMethodField()
+    parent_department_id = serializers.PrimaryKeyRelatedField(
+        source='parent_department', queryset=Department.objects.all(), required=False, allow_null=True,
+    )
+
     class Meta:
         model = Department
-        fields = ['id', 'name', 'head_id', 'parent_department_id', 'status']
+        fields = ['id', 'name', 'head_id', 'head_name', 'parent_department_id', 'status']
 
-    def to_internal_value(self, data):
-        data = data.copy()
-        data.pop('manager', None)
-        return super().to_internal_value(data)
+    def get_head_name(self, obj):
+        return obj.head.name if obj.head_id else None
 
 
 class CategorySerializer(serializers.ModelSerializer):

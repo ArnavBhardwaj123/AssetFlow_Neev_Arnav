@@ -4,14 +4,18 @@ from .models import Booking
 
 class BookingSerializer(serializers.ModelSerializer):
     is_overdue = serializers.BooleanField(read_only=True)
+    asset_name = serializers.SerializerMethodField()
 
     class Meta:
         model = Booking
         fields = [
-            'id', 'resource', 'booked_by', 'start_time', 'end_time',
+            'id', 'resource', 'asset_name', 'booked_by', 'start_time', 'end_time',
             'status', 'purpose', 'created_at', 'is_overdue',
         ]
         read_only_fields = ['booked_by', 'status', 'created_at']
+
+    def get_asset_name(self, obj):
+        return obj.resource.name if obj.resource_id else None
 
 
 class BookingCreateSerializer(serializers.ModelSerializer):

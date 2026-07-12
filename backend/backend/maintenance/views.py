@@ -6,7 +6,7 @@ from .serializers import MaintenanceRequestSerializer
 
 
 class MaintenanceRequestViewSet(viewsets.ModelViewSet):
-    queryset = MaintenanceRequest.objects.all()
+    queryset = MaintenanceRequest.objects.select_related('asset').order_by('-created_at')
     serializer_class = MaintenanceRequestSerializer
 
     def perform_create(self, serializer):

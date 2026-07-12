@@ -41,10 +41,10 @@ function ActivityLogPage({ token }) {
               <tbody>
                 {logs.map((entry) => (
                   <tr key={entry.id}>
-                    <td>{entry.created_at}</td>
-                    <td>{entry.user_name || entry.user || 'System'}</td>
+                    <td>{entry.created_at ? new Date(entry.created_at).toLocaleString() : '—'}</td>
+                    <td>{entry.actor_name || 'System'}</td>
                     <td>{entry.action}</td>
-                    <td>{entry.detail || entry.description || '-'}</td>
+                    <td>{entry.entity_type ? `${entry.entity_type} #${entry.entity_id}` : '-'}</td>
                   </tr>
                 ))}
               </tbody>

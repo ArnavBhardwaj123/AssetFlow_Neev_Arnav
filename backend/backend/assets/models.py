@@ -20,7 +20,7 @@ class Asset(models.Model):
     serial_number = models.CharField(max_length=255, blank=True)
     acquisition_date = models.DateField(null=True, blank=True)
     acquisition_cost = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
-    condition = models.CharField(max_length=50, default='good')
+    condition = models.CharField(max_length=50, default='good', blank=True)
     location = models.CharField(max_length=255, blank=True)
     is_bookable = models.BooleanField(default=False)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.AVAILABLE)

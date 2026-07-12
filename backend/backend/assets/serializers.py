@@ -6,8 +6,9 @@ from .models import Asset
 class AssetListSerializer(serializers.ModelSerializer):
     category = serializers.SerializerMethodField()
     category_id = serializers.PrimaryKeyRelatedField(
-        source='category', queryset=AssetCategory.objects.all(), write_only=True, required=False,
+        source='category', queryset=AssetCategory.objects.all(), write_only=True, required=True,
     )
+    acquisition_date = serializers.DateField(required=True)
 
     class Meta:
         model = Asset

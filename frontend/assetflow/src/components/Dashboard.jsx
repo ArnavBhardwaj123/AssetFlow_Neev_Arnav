@@ -14,27 +14,35 @@ import ReportsPage from '../pages/ReportsPage'
 import NotificationsPage from '../pages/NotificationsPage'
 import ActivityLogPage from '../pages/ActivityLogPage'
 
+const ALL_ROLES = ['admin', 'asset_manager', 'department_head', 'employee']
+
+// Mirrors the User Roles matrix from the problem statement: Admin sees every
+// tab; other roles are limited to only the screens their role's bullet list
+// actually covers.
 const navItems = [
-  { key: 'dashboard', label: 'Dashboard' },
-  { key: 'assets', label: 'Assets' },
-  { key: 'requests', label: 'Requests' },
-  { key: 'allocations', label: 'Allocations' },
-  { key: 'bookings', label: 'Bookings' },
-  { key: 'departments', label: 'Departments' },
-  { key: 'categories', label: 'Categories' },
-  { key: 'employees', label: 'Employees' },
-  { key: 'maintenance', label: 'Maintenance' },
-  { key: 'audit', label: 'Audits' },
-  { key: 'reports', label: 'Reports' },
-  { key: 'notifications', label: 'Notifications' },
-  { key: 'activity', label: 'Activity Log' },
+  { key: 'dashboard', label: 'Dashboard', roles: ALL_ROLES },
+  { key: 'assets', label: 'Assets', roles: ALL_ROLES },
+  { key: 'requests', label: 'Requests', roles: ALL_ROLES },
+  { key: 'allocations', label: 'Allocations', roles: ['admin', 'asset_manager', 'department_head'] },
+  { key: 'bookings', label: 'Bookings', roles: ALL_ROLES },
+  { key: 'departments', label: 'Departments', roles: ['admin'] },
+  { key: 'categories', label: 'Categories', roles: ['admin'] },
+  { key: 'employees', label: 'Employees', roles: ['admin'] },
+  { key: 'maintenance', label: 'Maintenance', roles: ['admin', 'asset_manager', 'employee'] },
+  { key: 'audit', label: 'Audits', roles: ['admin', 'asset_manager'] },
+  { key: 'reports', label: 'Reports', roles: ['admin'] },
+  { key: 'notifications', label: 'Notifications', roles: ALL_ROLES },
+  { key: 'activity', label: 'Activity Log', roles: ALL_ROLES },
 ]
 
 function Dashboard({ user, token, onLogout }) {
   const [activeTab, setActiveTab] = useState('dashboard')
+  const role = user.role || 'employee'
+  const visibleNavItems = navItems.filter((item) => item.roles.includes(role))
 
   const renderPage = () => {
-    switch (activeTab) {
+    const allowedTab = visibleNavItems.some((item) => item.key === activeTab) ? activeTab : 'dashboard'
+    switch (allowedTab) {
       case 'assets':
         return <AssetsPage token={token} />
       case 'requests':
@@ -76,7 +84,7 @@ function Dashboard({ user, token, onLogout }) {
         </div>
 
         <div className="sidebar-menu">
-          {navItems.map((item) => (
+          {visibleNavItems.map((item) => (
             <button
               key={item.key}
               type="button"
@@ -104,9 +112,6 @@ function Dashboard({ user, token, onLogout }) {
             <h1>Hello, {user.name}</h1>
             <p className="sync-copy">Use the sidebar to navigate inventory, requests, audits, reports, and notifications.</p>
           </div>
-          <button type="button" className="secondary-button">
-            Quick actions
-          </button>
         </div>
 
         {renderPage()}

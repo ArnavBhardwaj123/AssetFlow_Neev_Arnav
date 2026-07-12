@@ -42,8 +42,8 @@ function NotificationsPage({ token }) {
               {notifications.map((notification) => (
                 <li key={notification.id} className="notification-row">
                   <div>
-                    <strong>{notification.title || 'Notification'}</strong>
-                    <p>{notification.message || notification.detail || 'Review the alert.'}</p>
+                    <strong>{notification.type ? notification.type.replace(/_/g, ' ') : 'Notification'}</strong>
+                    <p>{notification.message || 'Review the alert.'}</p>
                   </div>
                   <button type="button" className="link-button small" onClick={() => handleMarkRead(notification.id)}>
                     Mark read
